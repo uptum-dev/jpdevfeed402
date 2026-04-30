@@ -1,0 +1,27 @@
+{
+  "name": "techfeed402",
+  "version": "1.0.0",
+  "description": "x402-enabled tech article feed API for Zenn and Qiita",
+  "private": true,
+  "scripts": {
+    "dev": "tsx watch --env-file=.env src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.19.14",
+    "hono": "^4.12.15",
+    "rss-parser": "^3.13.0",
+    "viem": "^2.48.4",
+    "x402": "^1.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.39",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
