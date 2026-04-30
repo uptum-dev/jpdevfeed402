@@ -7,7 +7,7 @@
 
 import { createWalletClient, http } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
-import { baseSepolia } from "viem/chains";
+import { base } from "viem/chains";
 import { createPaymentHeader, selectPaymentRequirements } from "x402/client";
 
 const API_URL = "https://techfeed402.vercel.app";
@@ -29,7 +29,7 @@ console.log("✅ Wallet:", account.address);
 
 const walletClient = createWalletClient({
   account,
-  chain: baseSepolia,
+  chain: base,
   transport: http(),
 });
 
