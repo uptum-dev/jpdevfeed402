@@ -1,8 +1,8 @@
-# Techfeed402
+# JpDevFeed402
 
 > **x402-enabled tech article feed API** — pay $0.003 USDC per request to get the latest articles from Zenn and Qiita as JSON.
 
-Techfeed402 is an [x402](https://x402.org) compatible HTTP API that aggregates Japanese tech articles from [Zenn](https://zenn.dev) and [Qiita](https://qiita.com). AI agents and programmatic clients pay micropayments on the Base network to access fresh article feeds.
+JpDevFeed402 is an [x402](https://x402.org) compatible HTTP API that aggregates developer articles from **[Zenn](https://zenn.dev)** and **[Qiita](https://qiita.com)** — the two largest Japanese developer platforms. AI agents and programmatic clients pay micropayments on the Base network to access fresh article feeds in JSON format.
 
 ---
 
@@ -189,8 +189,8 @@ vercel --prod
 
 ## x402list Registration
 
-> **Name**: Techfeed402  
-> **Description**: Aggregates the latest Japanese tech articles from Zenn and Qiita into a single JSON feed. Filter by tag (e.g. `llm`, `python`, `react`) and fetch up to 20 articles per request. The `/feed/trending` endpoint returns the highest-liked articles from the last 24 hours.  
+> **Name**: JpDevFeed402  
+> **Description**: Aggregates developer articles from Zenn and Qiita — the two largest Japanese developer platforms — into a single JSON feed. Filter by tag (e.g. `llm`, `python`, `react`) and fetch up to 20 articles per request. The `/feed/trending` endpoint returns the highest-liked articles from the last 24 hours.  
 > **Price**: $0.003 USDC  
 > **Network**: Base Sepolia (`base-sepolia`) / Base mainnet (`base`)  
 > **Endpoints**: `GET /feed?tag=<tag>&limit=<n>`, `GET /feed/trending?limit=<n>`  

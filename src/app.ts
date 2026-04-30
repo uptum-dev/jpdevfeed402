@@ -154,7 +154,7 @@ const app = new Hono();
 
 app.get("/", (c) =>
   c.json({
-    name: "Techfeed402",
+    name: "JpDevFeed402",
     version: "1.0.0",
     description: "x402-enabled tech article feed API (Zenn + Qiita)",
     endpoints: {
