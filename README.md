@@ -43,8 +43,8 @@ Techfeed402 is an [x402](https://x402.org) compatible HTTP API that aggregates J
 ## Payment
 
 - **Price**: `$0.003 USDC` per request
-- **Default network**: Base Sepolia testnet (`eip155:84532`) — works with the [public x402 facilitator](https://x402.org)
-- **Mainnet**: Set `X402_NETWORK=eip155:8453` with a self-hosted facilitator
+- **Default network**: Base Sepolia testnet (`base-sepolia`) — works with the [public x402 facilitator](https://x402.org)
+- **Mainnet**: Set `X402_NETWORK=base` with a self-hosted facilitator
 - **Protocol**: [x402](https://x402.org)
 
 When a request is made without a valid payment, the server responds with `402 Payment Required` and a `payment-required` header containing a Base64-encoded JSON payload with payment instructions. The client attaches proof of payment in the `X-PAYMENT` header on the next request.
@@ -76,40 +76,44 @@ curl -si https://your-deployment.vercel.app/feed \
   | base64 -d | jq .
 ```
 
-### With x402 payment (using x402 TypeScript/JS SDK)
+### With x402 payment (using `x402` + `viem`)
 
-```typescript
-import { wrapFetchWithPayment } from "@x402/client";
-import { toClientEvmSigner } from "@x402/evm";
+```javascript
 import { createWalletClient, http } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { baseSepolia } from "viem/chains";
+import { createPaymentHeader, selectPaymentRequirements } from "x402/client";
 
 const account = privateKeyToAccount("0xYOUR_PRIVATE_KEY");
 const walletClient = createWalletClient({ account, chain: baseSepolia, transport: http() });
-const signer = await toClientEvmSigner(walletClient);
 
-const fetchWithPayment = wrapFetchWithPayment(fetch, signer);
+async function fetchWithPayment(url) {
+  const res402 = await fetch(url);
+  if (res402.status !== 402) return res402;
 
-const res = await fetchWithPayment("https://your-deployment.vercel.app/feed?tag=llm&limit=5");
+  const encoded = res402.headers.get("payment-required");
+  const paymentRequired = JSON.parse(Buffer.from(encoded, "base64").toString("utf-8"));
+  const requirements = selectPaymentRequirements(paymentRequired.accepts);
+  const paymentHeader = await createPaymentHeader(walletClient, paymentRequired.x402Version, requirements);
+
+  return fetch(url, { headers: { "X-PAYMENT": paymentHeader } });
+}
+
+const res = await fetchWithPayment("https://techfeed402.vercel.app/feed?tag=llm&limit=5");
 const { articles } = await res.json();
 console.log(articles);
 ```
 
 ### Filter by tag
 
-```typescript
-const res = await fetchWithPayment(
-  "https://your-deployment.vercel.app/feed?tag=react&limit=10"
-);
+```javascript
+const res = await fetchWithPayment("https://techfeed402.vercel.app/feed?tag=react&limit=10");
 ```
 
 ### Trending articles
 
-```typescript
-const res = await fetchWithPayment(
-  "https://your-deployment.vercel.app/feed/trending?limit=5"
-);
+```javascript
+const res = await fetchWithPayment("https://techfeed402.vercel.app/feed/trending?limit=5");
 ```
 
 ---
@@ -153,17 +157,17 @@ curl -i http://localhost:3000/feed
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
 | `WALLET_ADDRESS` | **Yes** | — | `0x...` address to receive USDC |
-| `X402_NETWORK` | No | `eip155:84532` | CAIP-2 network ID (`eip155:84532` = Base Sepolia, `eip155:8453` = Base mainnet) |
+| `X402_NETWORK` | No | `base-sepolia` | Network name (`base-sepolia` = Base Sepolia testnet, `base` = Base mainnet) |
 | `FACILITATOR_URL` | No | `https://x402.org/facilitator` | x402 facilitator endpoint |
 | `QIITA_TOKEN` | No | — | Qiita personal access token |
 | `PORT` | No | `3000` | HTTP port |
 
 ### Network Notes
 
-| Network | CAIP-2 ID | Facilitator |
-|---------|-----------|-------------|
-| Base Sepolia (testnet) | `eip155:84532` | Public (`https://x402.org/facilitator`) |
-| Base mainnet | `eip155:8453` | Self-hosted or Coinbase CDP |
+| Network | Name | Facilitator |
+|---------|------|-------------|
+| Base Sepolia (testnet) | `base-sepolia` | Public (`https://x402.org/facilitator`) |
+| Base mainnet | `base` | Self-hosted or Coinbase CDP |
 
 ---
 
@@ -188,7 +192,7 @@ vercel --prod
 > **Name**: Techfeed402  
 > **Description**: Aggregates the latest Japanese tech articles from Zenn and Qiita into a single JSON feed. Filter by tag (e.g. `llm`, `python`, `react`) and fetch up to 20 articles per request. The `/feed/trending` endpoint returns the highest-liked articles from the last 24 hours.  
 > **Price**: $0.003 USDC  
-> **Network**: Base Sepolia (`eip155:84532`) / Base mainnet (`eip155:8453`)  
+> **Network**: Base Sepolia (`base-sepolia`) / Base mainnet (`base`)  
 > **Endpoints**: `GET /feed?tag=<tag>&limit=<n>`, `GET /feed/trending?limit=<n>`  
 > **Response**: `{ articles: [{ title, url, tags, published_at, source, likes_count? }] }`
 
