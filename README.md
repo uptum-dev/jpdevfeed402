@@ -43,8 +43,7 @@ JpDevFeed402 is an [x402](https://x402.org) compatible HTTP API that aggregates 
 ## Payment
 
 - **Price**: `$0.003 USDC` per request
-- **Default network**: Base Sepolia testnet (`base-sepolia`) — works with the [public x402 facilitator](https://x402.org)
-- **Mainnet**: Set `X402_NETWORK=base` with a self-hosted facilitator
+- **Network**: Base mainnet (`base`) — powered by [PayAI facilitator](https://facilitator.payai.network)
 - **Protocol**: [x402](https://x402.org)
 
 When a request is made without a valid payment, the server responds with `402 Payment Required` and a `payment-required` header containing a Base64-encoded JSON payload with payment instructions. The client attaches proof of payment in the `X-PAYMENT` header on the next request.
@@ -81,11 +80,11 @@ curl -si https://your-deployment.vercel.app/feed \
 ```javascript
 import { createWalletClient, http } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
-import { baseSepolia } from "viem/chains";
+import { base } from "viem/chains";
 import { createPaymentHeader, selectPaymentRequirements } from "x402/client";
 
 const account = privateKeyToAccount("0xYOUR_PRIVATE_KEY");
-const walletClient = createWalletClient({ account, chain: baseSepolia, transport: http() });
+const walletClient = createWalletClient({ account, chain: base, transport: http() });
 
 async function fetchWithPayment(url) {
   const res402 = await fetch(url);
@@ -129,8 +128,8 @@ const res = await fetchWithPayment("https://techfeed402.vercel.app/feed/trending
 ### Setup
 
 ```bash
-git clone https://github.com/yourname/techfeed402
-cd techfeed402
+git clone https://github.com/uptum-dev/jpdevfeed402
+cd jpdevfeed402
 cp .env.example .env
 # Edit .env: set WALLET_ADDRESS (and optionally QIITA_TOKEN)
 npm install
@@ -158,7 +157,7 @@ curl -i http://localhost:3000/feed
 |----------|----------|---------|-------------|
 | `WALLET_ADDRESS` | **Yes** | — | `0x...` address to receive USDC |
 | `X402_NETWORK` | No | `base-sepolia` | Network name (`base-sepolia` = Base Sepolia testnet, `base` = Base mainnet) |
-| `FACILITATOR_URL` | No | `https://x402.org/facilitator` | x402 facilitator endpoint |
+| `FACILITATOR_URL` | No | `https://facilitator.payai.network` | x402 facilitator endpoint |
 | `QIITA_TOKEN` | No | — | Qiita personal access token |
 | `PORT` | No | `3000` | HTTP port |
 
@@ -166,8 +165,8 @@ curl -i http://localhost:3000/feed
 
 | Network | Name | Facilitator |
 |---------|------|-------------|
+| Base mainnet | `base` | [PayAI](https://facilitator.payai.network) |
 | Base Sepolia (testnet) | `base-sepolia` | Public (`https://x402.org/facilitator`) |
-| Base mainnet | `base` | Self-hosted or Coinbase CDP |
 
 ---
 
@@ -180,7 +179,8 @@ vercel
 # Add environment secrets
 vercel env add WALLET_ADDRESS
 vercel env add QIITA_TOKEN
-# Optionally: vercel env add X402_NETWORK  (e.g. eip155:8453 for mainnet)
+# Optionally: vercel env add X402_NETWORK  (base = mainnet, base-sepolia = testnet)
+# Optionally: vercel env add FACILITATOR_URL  (default: https://facilitator.payai.network)
 
 vercel --prod
 ```
